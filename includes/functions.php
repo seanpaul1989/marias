@@ -25,7 +25,10 @@ function url(string $path = ''): string
 function abs_url(string $path = ''): string
 {
     if (SITE_URL !== '') return rtrim(SITE_URL, '/') . '/' . ltrim($path, '/');
-    $https  = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+    // Hosts like DigitalOcean handle HTTPS in front of the app and pass the
+    // original protocol in X-Forwarded-Proto.
+    $https  = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off')
+           || strtolower(trim(explode(',', $_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')[0])) === 'https';
     $host   = preg_replace('/[^A-Za-z0-9.\-:\[\]]/', '', $_SERVER['HTTP_HOST'] ?? 'localhost');
     return ($https ? 'https' : 'http') . '://' . $host . url($path);
 }

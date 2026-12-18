@@ -9,6 +9,8 @@ const STORAGE_DIR  = __DIR__ . '/../storage';
 header('Content-Type: application/json; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
 
+require_once __DIR__ . '/../includes/compat.php';
+
 function respond(int $status, array $data): void {
     http_response_code($status);
     echo json_encode($data);

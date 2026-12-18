@@ -21,6 +21,7 @@ const PHONE_DISPLAY = '(209) 503-5056'; // how the number is shown on the page
 define('ROOT', dirname(__DIR__));
 define('INC', __DIR__);
 
+require INC . '/compat.php';
 require INC . '/functions.php';
 require INC . '/icons.php';
 
