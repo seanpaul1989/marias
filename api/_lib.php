@@ -36,8 +36,20 @@ function valid_email(string $email): bool {
     return (bool)filter_var($email, FILTER_VALIDATE_EMAIL);
 }
 
+// Make sure the storage folder exists and is always blocked from the web,
+// even if storage/.htaccess was not uploaded with the site.
+function ensure_storage(): bool {
+    if (!is_dir(STORAGE_DIR) && !@mkdir(STORAGE_DIR, 0750, true)) return false;
+    $guard = STORAGE_DIR . '/.htaccess';
+    if (!is_file($guard)) @file_put_contents($guard, "Require all denied\n");
+    $index = STORAGE_DIR . '/index.html';
+    if (!is_file($index)) @file_put_contents($index, '');
+    return true;
+}
+
 // Simple per IP rate limit: at most $max submissions per $window seconds.
 function rate_limit(string $bucket, int $max = 5, int $window = 600): void {
+    ensure_storage();
     $file = STORAGE_DIR . '/.rate-' . $bucket . '.json';
     $ip = hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? 'unknown') . $bucket);
     $now = time();
@@ -54,7 +66,7 @@ function rate_limit(string $bucket, int $max = 5, int $window = 600): void {
 }
 
 function save_row(string $file, array $row): void {
-    if (!is_dir(STORAGE_DIR) && !mkdir(STORAGE_DIR, 0750, true)) {
+    if (!ensure_storage()) {
         respond(500, ['ok' => false, 'error' => 'Could not save your submission.']);
     }
     $path = STORAGE_DIR . '/' . $file;

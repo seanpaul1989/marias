@@ -42,6 +42,14 @@ $page = '';
     ]
   }
   </script>
+  <!-- Microsoft Clarity -->
+  <script type="text/javascript">
+      (function(c,l,a,r,i,t,y){
+          c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};
+          t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;
+          y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);
+      })(window, document, "clarity", "script", "zux1bil6rg");
+  </script>
 </head>
 <body class="page-legal">
 <?php include INC . '/header.php'; ?>
@@ -85,6 +93,7 @@ $page = '';
           <section id="s7" aria-labelledby="s7-h"><h2 id="s7-h">Other third party services</h2><ul>
       <li><strong>Google Fonts:</strong> the fonts on this site are loaded from Google servers, which receive your IP address to deliver them. See the <a href="https://policies.google.com/privacy" rel="noopener" target="_blank">Google Privacy Policy</a>.</li>
       <li><strong>Unsplash:</strong> recipe photos are loaded from Unsplash servers, which receive your IP address to deliver them. See the <a href="https://unsplash.com/privacy" rel="noopener" target="_blank">Unsplash Privacy Policy</a>.</li>
+      <li><strong>Microsoft Clarity:</strong> we partner with Microsoft Clarity and Microsoft Advertising to capture how you use and interact with our website through behavioral metrics, heatmaps and session replay, to improve our site and our content. Website usage data is captured using first and third party cookies and other tracking technologies to determine the popularity of recipes and pages and to understand online activity. Clarity masks text you type into forms. For more information about how Microsoft collects and uses your data, see the <a href="https://www.microsoft.com/privacy/privacystatement" rel="noopener" target="_blank">Microsoft Privacy Statement</a>.</li>
     </ul></section>
           <section id="s8" aria-labelledby="s8-h"><h2 id="s8-h">How long we keep your information</h2><p>We keep contact form messages for as long as needed to answer them and handle any follow up, and then delete them. We keep newsletter email addresses until you unsubscribe or ask us to delete them.</p></section>
           <section id="s9" aria-labelledby="s9-h"><h2 id="s9-h">Your rights</h2><p>Depending on where you live, you may have the right to access the personal information we hold about you, correct it, delete it, object to or restrict how we use it, receive a copy of it, and withdraw any consent you gave. To use any of these rights, email <a href="mailto:<?= CONTACT_EMAIL ?>"><?= CONTACT_EMAIL ?></a>. We will not discriminate against you for using them. You also have the right to complain to your local data protection authority.</p>
