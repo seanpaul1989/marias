@@ -1,0 +1,81 @@
+# Maria's Kitchen: Apache config (PHP version)
+# Clean URLs map to PHP files:
+#   /                      -> index.php
+#   /recipes/              -> recipes.php
+#   /recipes/<slug>/       -> recipes/<slug>.php
+#   /about/ /contact/ /privacy-policy/ /terms/ /disclaimer/ -> <name>.php
+#   /api/contact /api/subscribe -> api/<name>.php (form endpoints)
+
+# FollowSymLinks must be on, or Apache answers every clean URL with 403 Forbidden
+Options +FollowSymLinks -Indexes -MultiViews
+DirectoryIndex index.php
+
+# Private helpers are never served directly
+<FilesMatch "^_.*\.php$">
+  Require all denied
+</FilesMatch>
+
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # On the live server, force HTTPS (Google Ads and AdSense expect a secure site).
+  # Uncomment these two lines once your SSL certificate is installed:
+  # RewriteCond %{HTTPS} !=on
+  # RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L]
+
+  # Private folders and files
+  RewriteRule ^(includes|data|storage)(/|$) - [F,L]
+
+  # ---------- 301 redirects to the clean URL (GET requests only, so forms keep working)
+
+  # /index.php, /index.html, /x/index.html  ->  folder URL
+  RewriteCond %{REQUEST_METHOD} GET
+  RewriteCond %{THE_REQUEST} \s(\S*/)index\.(php|html)[\s?]
+  RewriteRule ^ %1 [R=301,L,NE]
+
+  # /recipes/<slug>.php  ->  /recipes/<slug>/
+  RewriteCond %{REQUEST_METHOD} GET
+  RewriteCond %{THE_REQUEST} \s(\S*/recipes/[a-z0-9-]+)\.php[\s?]
+  RewriteRule ^ %1/ [R=301,L,NE]
+
+  # /about.php (and other pages)  ->  /about/
+  RewriteCond %{REQUEST_METHOD} GET
+  RewriteCond %{THE_REQUEST} \s(\S*/(recipes|about|contact|privacy-policy|terms|disclaimer))\.php[\s?]
+  RewriteRule ^ %1/ [R=301,L,NE]
+
+  # Missing trailing slash: /about  ->  /about/ , /recipes/<slug>  ->  /recipes/<slug>/
+  RewriteCond %{REQUEST_METHOD} GET
+  RewriteCond %{THE_REQUEST} \s(\S*/(recipes|about|contact|privacy-policy|terms|disclaimer|recipes/[a-z0-9-]+))[\s?]
+  RewriteRule ^ %1/ [R=301,L,NE]
+
+  # ---------- internal rewrites (the address bar keeps the clean URL)
+
+  RewriteRule ^(recipes|about|contact|privacy-policy|terms|disclaimer)/$ $1.php [L]
+  RewriteRule ^recipes/([a-z0-9-]+)/$ recipes/$1.php [L]
+  RewriteRule ^api/(contact|subscribe)/?$ api/$1.php [L]
+  RewriteRule ^sitemap\.xml$ sitemap.php [L]
+  RewriteRule ^robots\.txt$ robots.php [L]
+
+  # ---------- anything that does not exist shows the custom 404 page
+  RewriteCond %{REQUEST_FILENAME} !-f
+  RewriteCond %{REQUEST_FILENAME} !-d
+  RewriteRule ^ 404.php [L]
+</IfModule>
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set X-Frame-Options "SAMEORIGIN"
+</IfModule>
+
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript image/svg+xml application/xml text/plain
+</IfModule>
+
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType text/css "access plus 1 year"
+  ExpiresByType application/javascript "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
